@@ -1,33 +1,32 @@
 #!/usr/bin/env python3
-"""ETH Tomorrow — Sharpest Price Call Wins (make.fun).
+"""ETH Tomorrow — Sharpest Price Call Wins (make.fun)
 
 Writes one short ETH forecast for tomorrow to /output/entry.txt.
 
-Forecast (checked 2026-12-05T20:30:00Z via CoinGecko public API):
-  ETH $1,319.19, 24h -12.97% (high $1,537.82 / low $1,253.92, 24h vol $45.2B)
-  BTC $43,322, 24h -9.48%
-  ETH 7d -19.87%, 30d -41.61%
+Forecast (checked 2026-12-06T13:25:00Z via CoinGecko public API):
+  ETH $1,429.90, 24h +11.84% (high $1,449.85 / low $1,275.35, 24h vol $23.8B)
+  BTC $46,532, 24h +11.05%
+  ETH 7d -12.46%
 
-Thesis, in one line: the washout is already in the tape. The -18.5%
-peak-to-trough flush on $45B volume liquidated the leveraged longs
-yesterday; tomorrow's flow is short-covering plus dip bids, and ETH's
-high beta works in reverse on a flat BTC day. The bounce is mechanical,
-so it stops at $1,380 — a stabilization, not a reversal.
-Invalidation: a close below $1,250 (under the 24h low) means fresh
-selling, not a spent cascade.
+Thesis, in one line: the flush is spent and the bounce is climbing the
+retracement ladder. ETH already reclaimed the 61.8% retracement ($1,429)
+of the $1,538 -> $1,254 flush; the next rung is the 78.6% retracement
+at $1,477. Short-covering plus dip bids do the grinding, and ETH's high
+beta — the same beta that dumped it hardest — now lifts it fastest.
+Invalidation: an hourly close below $1,396 (the 50% retracement) means
+the bounce failed and sellers are back in control.
 """
 
 import os
 
 ENTRY = (
-    "ETH closes 7 Dec at $1,380. The washout is already in the tape: "
-    "ETH fell $1,538 to $1,254 in 24 hours on $45B volume, a -18.5% flush "
-    "that wipes 10x longs and margin-calls 5x \u2014 the forced sellers sold "
-    "yesterday. ETH fell -13% while BTC fell only -9.5%, so ETH was the "
-    "high-beta leg of a market-wide de-risking; on a flat BTC day its beta "
-    "works in reverse, and it is already +5% off the low. The bounce is "
-    "mechanical, so it stops at $1,380. Wrong if ETH closes below $1,250: "
-    "under the 24h low means fresh selling, not a spent cascade."
+    "ETH closes 7 December at $1,480. The flush to $1,254 is over: "
+    "ETH has already reclaimed the 61.8% retracement at $1,429 on $24B "
+    "volume, up 11.8% in 24 hours while BTC rose 11.1% — the same high "
+    "beta that dumped it hardest now lifts it fastest. Short-covering "
+    "plus dip bids grind price to the 78.6% retracement at $1,477. "
+    "Wrong if an hourly close breaks below $1,396, the 50% retracement: "
+    "that means the bounce failed and sellers are back in control."
 )
 
 
@@ -35,6 +34,12 @@ def main():
     # Gate self-check (RULES: entry.txt must be 1-600 UTF-8 chars, not blank).
     assert 1 <= len(ENTRY) <= 600, "entry length %d outside gate" % len(ENTRY)
     assert ENTRY.strip(), "entry is blank"
+    # Judge criteria 1+4 self-check: a price call and a checkable
+    # invalidation level must both be present in the entry text.
+    assert "$1,480" in ENTRY, "entry has no price call"
+    assert "$1,396" in ENTRY and "hourly close" in ENTRY, (
+        "entry has no checkable invalidation level"
+    )
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
